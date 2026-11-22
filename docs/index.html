@@ -14,6 +14,7 @@
     --text-dim:#8B93A1;
     --copper:#C97C3D;
     --copper-dim:#8A5A32;
+    --copper-hover:#E09A5E;
     --green:#7CA184;
     --red:#B8564A;
   }
@@ -205,6 +206,7 @@
     margin-bottom:18px;
     display:flex; gap:8px; align-items:center;
   }
+  .next-earnings:not([hidden]) + .other-catalyst{margin-top:-10px;}
   .catalyst .dot{width:6px; height:6px; background:var(--copper); border-radius:50%; flex-shrink:0;}
 
   .debate{
@@ -251,6 +253,14 @@
     font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--text-dim);
     border:1px dashed var(--panel-border); padding:16px;
   }
+  /* Quarterly revenue chart (scorecard only, when data has "revenue") */
+  .revenue{margin:0 0 24px;}
+  .revenue .history-head{margin-bottom:10px;}
+  .revenue .chart-box{height:220px;}
+  .revenue-latest{margin-top:10px; font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--text);}
+  .revenue-latest .pos{color:var(--green);}
+  .revenue-latest .neg{color:var(--red);}
+  .chart-caption{margin-top:8px; font-family:'IBM Plex Mono', monospace; font-size:10px; color:var(--text-dim); line-height:1.5;}
   .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
 
   [hidden]{display:none !important;}
@@ -333,7 +343,8 @@
 
       <div class="stats"></div>
 
-      <div class="catalyst"><span class="dot"></span><span class="catalyst-text"></span></div>
+      <div class="catalyst next-earnings"><span class="dot"></span><span class="next-earnings-text"></span></div>
+      <div class="catalyst other-catalyst"><span class="dot"></span><span class="catalyst-text"></span></div>
 
       <div class="debate">
         <span class="lbl">The Debate</span>
@@ -388,6 +399,24 @@
     return a;
   }
 
+  // "nextEarnings" is an optional 'YYYY-MM-DD'. Returns null when it's missing, malformed
+  // or already past (today still counts), so no stale date is ever shown.
+  function upcomingEarnings(c) {
+    const iso = c.nextEarnings;
+    if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const todayIso = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    return iso >= todayIso ? iso : null;
+  }
+  function nextEarningsText(c) {
+    const iso = upcomingEarnings(c);
+    if (!iso) return null;
+    const [y, m, d] = iso.split('-').map(Number);
+    const date = new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    return `Next earnings ${date}${c.nextEarningsEstimated === true ? ' (est.)' : ''}`;
+  }
+
   // Builds the full card. Watchlist cards link their name to the scorecard; the scorecard
   // itself uses the same markup with the name as its focusable heading.
   function renderCard(c, { scorecard = false } = {}) {
@@ -422,7 +451,12 @@
       q('.stats').append(block);
     }
 
-    q('.catalyst-text').textContent = c.catalyst;
+    // Each line is hidden when it has nothing current to say.
+    const earnings = nextEarningsText(c);
+    q('.next-earnings-text').textContent = earnings || '';
+    q('.next-earnings').hidden = !earnings;
+    q('.catalyst-text').textContent = c.catalyst || '';
+    q('.other-catalyst').hidden = !c.catalyst;
     q('.debate-text').textContent = c.debate;
 
     const comps = q('.comps');
@@ -467,7 +501,7 @@
     track.append(marker);
     gauge.append(track, span('', c.chokepoint.label));
     td('t-choke', gauge);
-    td('t-catalyst', c.catalyst);
+    td('t-catalyst', [nextEarningsText(c), c.catalyst].filter(Boolean).join(' · '));
 
     // Clicking anywhere on the row opens the scorecard (unless the user is selecting text).
     tr.addEventListener('click', e => {
@@ -511,7 +545,7 @@
     price: c => quoteOf(c.ticker)?.price,
     change: c => quoteOf(c.ticker)?.changePct,
     chokepoint: c => c.chokepoint.position,
-    catalyst: c => c.catalyst,
+    catalyst: c => upcomingEarnings(c), // soonest earnings first; none goes last
   };
 
   function sortTable() {
@@ -623,6 +657,7 @@
   function showWatchlist() {
     scorecard = null;
     destroyHistoryChart();
+    destroyRevenueChart();
     document.title = 'Bottleneck Watchlist';
     if (!watchlistView.hidden) return;
     companyView.hidden = true;
@@ -659,6 +694,7 @@
     companyView.hidden = false;
     scorecard = null;
     destroyHistoryChart();
+    destroyRevenueChart();
 
     let content;
     const c = companies && companies.find(x => x.ticker.toUpperCase() === ticker.toUpperCase());
@@ -675,11 +711,18 @@
     } else {
       const { card, priceEl } = renderCard(c, { scorecard: true });
       card.classList.add('scorecard');
+      // The live price line (priceEl, from the shared quote state) heads both charts.
       const historyEl = buildHistorySection(c);
+      const revenueEl = buildRevenueSection(c); // null when the company has no usable revenue data
       priceEl.after(historyEl);
+      if (revenueEl) historyEl.after(revenueEl);
+      // 6-month change is computed from the loaded price history, never stored.
+      const sixMoEl = buildSixMonthStat();
+      card.querySelector('.stats').append(sixMoEl);
       content = card;
       scorecard = { ticker: c.ticker, priceEl };
-      openHistory(c.ticker, historyEl);
+      openHistory(c.ticker, historyEl, sixMoEl);
+      if (revenueEl) openRevenue(c, revenueEl);
       lastOpened = c.ticker;
       document.title = `${c.ticker} · ${c.name} · Bottleneck Watchlist`;
     }
@@ -954,7 +997,33 @@
     return section;
   }
 
-  async function openHistory(ticker, el) {
+  // Scorecard-only stat; filled by fillSixMonthStat() once history loads, removed if it can't.
+  function buildSixMonthStat() {
+    const block = document.createElement('div');
+    const label = document.createElement('div');
+    label.className = 'stat-label';
+    label.textContent = '6mo Stock';
+    const value = document.createElement('div');
+    value.className = 'stat-val';
+    value.textContent = '…';
+    value.title = 'Loading price history';
+    block.append(label, value);
+    return block;
+  }
+
+  // Same window as the 6M range button: first to last close in pointsInRange(points, '6M').
+  function fillSixMonthStat(el, points) {
+    if (!el) return;
+    const pts = pointsInRange(points, '6M');
+    const first = pts[0], last = pts[pts.length - 1];
+    const pct = (last.close - first.close) / first.close * 100;
+    const value = el.querySelector('.stat-val');
+    value.className = 'stat-val ' + (pct >= 0 ? 'pos' : 'neg');
+    value.textContent = `${pct > 0 ? '+' : ''}${pct.toFixed(1)}%`;
+    value.title = `Closing price ${longDate(first.date)} to ${longDate(last.date)}`;
+  }
+
+  async function openHistory(ticker, el, sixMoEl) {
     const c = companies.find(x => x.ticker === ticker);
     const view = { ticker, name: c ? c.name : ticker, el, chart: null, points: null, range: DEFAULT_RANGE };
     historyView = view;
@@ -969,11 +1038,13 @@
       if (historyView !== view) return;
       status.textContent = 'Price history isn’t available right now. Please try again later.';
       el.querySelector('.range-group').hidden = true;
+      if (sixMoEl) sixMoEl.remove(); // no history, so no 6-month figure
       return;
     }
     if (historyView !== view) return; // user navigated away while loading
 
     view.points = points;
+    fillSixMonthStat(sixMoEl, points);
     status.hidden = true;
     el.querySelectorAll('.range-btn').forEach(b => { b.disabled = false; });
     try {
@@ -1087,6 +1158,203 @@
   function destroyHistoryChart() {
     if (historyView && historyView.chart) historyView.chart.destroy();
     historyView = null;
+  }
+
+  // ---------- Quarterly revenue chart (scorecard only) ----------
+  // Reads the optional "revenue" field in companies.json; companies without it (or with
+  // no valid quarters) get no section at all. Shares the lazily loaded Chart.js above.
+  let revenueView = null;              // { ticker, chart } for the open scorecard
+
+  const usdBn = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 3 }) + ' bn';
+
+  // Valid quarters only, sorted oldest to newest by period end.
+  function revenueQuarters(c) {
+    const qs = c.revenue && Array.isArray(c.revenue.quarters) ? c.revenue.quarters : [];
+    return qs
+      .filter(q => q && typeof q.label === 'string' && typeof q.periodEnd === 'string' &&
+                   ISO_DATE.test(q.periodEnd) && Number.isFinite(q.value) && q.value >= 0)
+      .sort((a, b) => a.periodEnd < b.periodEnd ? -1 : a.periodEnd > b.periodEnd ? 1 : 0);
+  }
+
+  const fmtPct = p => `${p > 0 ? '+' : p < 0 ? '−' : ''}${Math.abs(p).toFixed(1)}%`;
+
+  // Latest quarter vs the value four quarters back (same quarter a year earlier).
+  // Null when there are fewer than five quarters or the earlier value is zero.
+  function revenueYoY(quarters) {
+    if (quarters.length < 5) return null;
+    const latest = quarters[quarters.length - 1], prior = quarters[quarters.length - 5];
+    if (!(prior.value > 0)) return null;
+    return { latest, prior, pct: (latest.value - prior.value) / prior.value * 100 };
+  }
+
+  function buildRevenueSection(c) {
+    const quarters = revenueQuarters(c);
+    if (!quarters.length) return null;
+
+    const section = document.createElement('section');
+    section.className = 'revenue';
+    section.setAttribute('aria-label', `${c.name} quarterly revenue`);
+
+    const head = document.createElement('div');
+    head.className = 'history-head';
+    head.append(span('history-title', 'Quarterly revenue · USD bn'));
+
+    const box = document.createElement('div');
+    box.className = 'chart-box';
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true'); // the text summary below describes it
+    const status = document.createElement('div');
+    status.className = 'chart-status';
+    status.setAttribute('role', 'status');
+    box.append(canvas, status);
+
+    const first = quarters[0], last = quarters[quarters.length - 1];
+    const yoy = revenueYoY(quarters);
+
+    // Visible one-line summary, computed from the data only.
+    const latestLine = document.createElement('p');
+    latestLine.className = 'revenue-latest';
+    latestLine.append(`Latest: ${last.label} ${usdBn(last.value)}`);
+    if (yoy) {
+      latestLine.append(' · ', span(yoy.pct >= 0 ? 'pos' : 'neg', fmtPct(yoy.pct)),
+        ` vs ${yoy.prior.label} (${usdBn(yoy.prior.value)})`);
+    }
+
+    // Hidden text summary for screen readers: latest quarter, trend, then every value.
+    const changes = quarters.slice(1).map((q, i) => q.value - quarters[i].value);
+    const ups = changes.filter(d => d > 0).length;
+    const overall = first.value > 0 ? (last.value - first.value) / first.value * 100 : null;
+    let trend = '';
+    if (quarters.length >= 2) {
+      trend = ` Trend: from ${usdBn(first.value)} in ${first.label} to ${usdBn(last.value)} in ${last.label}` +
+        (overall != null ? ` (${fmtPct(overall)})` : '') +
+        `, rising in ${ups} of ${changes.length} quarter-to-quarter changes.`;
+    }
+    const summary = document.createElement('p');
+    summary.className = 'sr-only revenue-summary';
+    summary.textContent =
+      `${c.name} quarterly revenue in US dollars. Latest quarter ${last.label}: ${usdBn(last.value)}` +
+      (yoy ? `, ${fmtPct(yoy.pct)} versus ${yoy.prior.label}.` : '.') + trend +
+      ` All quarters: ` +
+      quarters.map(q => `${q.label} (period ended ${longDate(q.periodEnd)}) ${usdBn(q.value)}`).join('; ') + '.';
+
+    const caption = document.createElement('p');
+    caption.className = 'chart-caption';
+    const note = typeof c.revenue.fiscalNote === 'string' ? c.revenue.fiscalNote.trim() : '';
+    caption.textContent = (note ? note + ' · ' : '') + 'Figures from public sources, not investment advice';
+
+    section.append(head, box, latestLine, summary, caption);
+    section.quarters = quarters;
+    return section;
+  }
+
+  async function openRevenue(c, el) {
+    const view = { ticker: c.ticker, chart: null };
+    revenueView = view;
+    const status = el.querySelector('.chart-status');
+    status.textContent = 'Loading revenue chart…';
+    try {
+      await loadChartJs();
+    } catch (err) {
+      console.warn(`Revenue chart failed for ${c.ticker}:`, err.message);
+      if (revenueView !== view) return;
+      status.textContent = 'The revenue chart isn’t available right now. Please try again later.';
+      return;
+    }
+    if (revenueView !== view) return; // user navigated away while loading
+
+    status.hidden = true;
+    try {
+      view.chart = createRevenueChart(el.querySelector('canvas'), el.quarters);
+    } catch (err) {
+      console.error('Could not draw revenue chart:', err);
+      status.hidden = false;
+      status.textContent = 'The revenue chart isn’t available right now. Please try again later.';
+    }
+  }
+
+  function createRevenueChart(canvas, quarters) {
+    const css = getComputedStyle(document.documentElement);
+    const v = name => css.getPropertyValue(name).trim();
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mono = { family: "'IBM Plex Mono', monospace", size: 10 };
+    const lastIdx = quarters.length - 1;
+    // Latest bar in the bright accent, the rest muted; hover brightens each one step.
+    const fill = quarters.map((_, i) => i === lastIdx ? v('--copper') : v('--copper-dim'));
+    const hoverFill = quarters.map((_, i) => i === lastIdx ? v('--copper-hover') : v('--copper'));
+    return new Chart(canvas, {
+      type: 'bar',
+      data: {
+        labels: quarters.map(q => q.label),
+        datasets: [{
+          data: quarters.map(q => q.value),
+          backgroundColor: fill,
+          hoverBackgroundColor: hoverFill,
+          borderWidth: 0,
+          maxBarThickness: 40,
+          order: 2,
+        }, {
+          // Dashed trend line through the quarterly values, drawn over the bars.
+          type: 'line',
+          data: quarters.map(q => q.value),
+          borderColor: 'rgba(231,228,220,0.45)',
+          borderWidth: 1.5,
+          borderDash: [4, 4],
+          pointRadius: 0,
+          pointHoverRadius: 0,
+          pointHitRadius: 0,
+          tension: 0,
+          fill: false,
+          order: 1,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: reduceMotion ? false : { duration: 250 },
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            displayColors: false,
+            backgroundColor: v('--bg'),
+            borderColor: v('--panel-border'),
+            borderWidth: 1,
+            titleColor: v('--text-dim'),
+            bodyColor: v('--text'),
+            titleFont: mono,
+            bodyFont: { ...mono, size: 12 },
+            padding: 8,
+            filter: item => item.datasetIndex === 0, // the trend line repeats the bar values
+            callbacks: {
+              title: items => {
+                const q = quarters[items[0].dataIndex];
+                return `${q.label} · period ended ${longDate(q.periodEnd)}`;
+              },
+              label: item => usdBn(item.parsed.y),
+            },
+          },
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            border: { color: v('--panel-border') },
+            ticks: { color: v('--text-dim'), font: mono, maxRotation: 0, autoSkip: true },
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: 'rgba(139,147,161,0.12)' },
+            border: { display: false },
+            ticks: { color: v('--text-dim'), font: mono, maxTicksLimit: 5, callback: value => '$' + Number(value).toLocaleString('en-US', { maximumFractionDigits: 2 }) + 'bn' },
+          },
+        },
+      },
+    });
+  }
+
+  function destroyRevenueChart() {
+    if (revenueView && revenueView.chart) revenueView.chart.destroy();
+    revenueView = null;
   }
 
   init();

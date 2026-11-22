@@ -6,14 +6,27 @@
     "thesis": "AI-native endpoint security — the moat play on identity and cloud security consolidation.",
     "chokepoint": { "label": "Med-High", "position": 62 },
     "stats": [
-      { "label": "Revenue (Q1 FY27)", "value": "$1.39B · +26% YoY", "tone": "pos" },
+      { "label": "Revenue (Q2 FY27)", "value": "$1.47B · +26% YoY", "tone": "pos" },
       { "label": "ARR", "value": "$5.51B · +24% YoY", "tone": "pos" },
-      { "label": "Net Income", "value": "$27.8M (GAAP+)", "tone": "pos" },
-      { "label": "6mo Stock", "value": "+106.4%", "tone": "pos" }
+      { "label": "Net Income", "value": "$27.8M (GAAP+)", "tone": "pos" }
     ],
-    "catalyst": "Next earnings ~ Sept 2, 2026",
+    "nextEarnings": "2026-12-01",
     "debate": "Durable AI-native security compounder, or a momentum stock that's run ahead of fundamentals given the rich valuation?",
-    "comparables": ["Palo Alto", "Zscaler", "Cloudflare"]
+    "comparables": ["Palo Alto", "Zscaler", "Cloudflare"],
+    "revenue": {
+      "unit": "USD billions",
+      "fiscalNote": "Fiscal year ends 31 January",
+      "quarters": [
+        { "label": "Q3 FY25", "periodEnd": "2024-10-31", "value": 1.011 },
+        { "label": "Q4 FY25", "periodEnd": "2025-01-31", "value": 1.059 },
+        { "label": "Q1 FY26", "periodEnd": "2025-04-30", "value": 1.1034 },
+        { "label": "Q2 FY26", "periodEnd": "2025-07-31", "value": 1.169 },
+        { "label": "Q3 FY26", "periodEnd": "2025-10-31", "value": 1.2342 },
+        { "label": "Q4 FY26", "periodEnd": "2026-01-31", "value": 1.3054 },
+        { "label": "Q1 FY27", "periodEnd": "2026-04-30", "value": 1.3856 },
+        { "label": "Q2 FY27", "periodEnd": "2026-07-31", "value": 1.4709 }
+      ]
+    }
   },
   {
     "ticker": "AMD",
@@ -22,14 +35,29 @@
     "thesis": "Data-center AI accelerator challenger to Nvidia — the Helios ramp is the swing factor.",
     "chokepoint": { "label": "High", "position": 78 },
     "stats": [
-      { "label": "Revenue (Q2 2026)", "value": "$11.5B · +52% YoY", "tone": "pos" },
+      { "label": "Revenue (Q3 2026)", "value": "$13.38B · +45% YoY", "tone": "pos" },
       { "label": "Data Center Seg.", "value": "$6.7B · +107% YoY", "tone": "pos" },
-      { "label": "Gross Margin", "value": "54% (vs 56% est.)", "tone": "neg" },
-      { "label": "Post-Earnings", "value": "-8 to -9%", "tone": "neg" }
+      { "label": "Gross Margin", "value": "54% (vs 56% est.)", "tone": "neg" }
     ],
-    "catalyst": "Q3 guide ~$13B (+41% YoY) · Helios Q4 ramp",
+    "catalyst": "Helios Q4 ramp",
+    "nextEarnings": "2027-02-02",
+    "nextEarningsEstimated": true,
     "debate": "Is the margin-driven selloff a rational discount for AI infrastructure buildout costs, or an overreaction to one quarter's cost drag on an accelerating growth story?",
-    "comparables": ["Nvidia", "Intel", "Broadcom"]
+    "comparables": ["Nvidia", "Intel", "Broadcom"],
+    "revenue": {
+      "unit": "USD billions",
+      "fiscalNote": "52/53-week fiscal year ending late December",
+      "quarters": [
+        { "label": "Q4 2024", "periodEnd": "2024-12-28", "value": 7.66 },
+        { "label": "Q1 2025", "periodEnd": "2025-03-29", "value": 7.44 },
+        { "label": "Q2 2025", "periodEnd": "2025-06-28", "value": 7.68 },
+        { "label": "Q3 2025", "periodEnd": "2025-09-27", "value": 9.246 },
+        { "label": "Q4 2025", "periodEnd": "2025-12-27", "value": 10.27 },
+        { "label": "Q1 2026", "periodEnd": "2026-03-28", "value": 10.25 },
+        { "label": "Q2 2026", "periodEnd": "2026-06-27", "value": 11.536 },
+        { "label": "Q3 2026", "periodEnd": "2026-09-26", "value": 13.377 }
+      ]
+    }
   },
   {
     "ticker": "VST",
@@ -40,11 +68,24 @@
     "stats": [
       { "label": "Revenue (Q2 2026)", "value": "$4.02B · -5.5% YoY", "tone": "neg" },
       { "label": "Adj. EBITDA (Ongoing Ops)", "value": "$1.77B · +31% YoY", "tone": "pos" },
-      { "label": "Net Income", "value": "$305M · -6.7% YoY", "tone": "neg" },
-      { "label": "Post-Earnings", "value": "-0.6%", "tone": "neg" }
+      { "label": "Net Income", "value": "$305M · -6.7% YoY", "tone": "neg" }
     ],
-    "catalyst": "Next earnings ~ Nov 5, 2026 · 52w $132.66–$219.82",
+    "nextEarnings": "2027-02-25",
     "debate": "Direct beneficiary of AI power demand (the $1B Helix partnership with KKR and Nvidia), or is the stock pricing in a nuclear revival faster than approvals can realistically move?",
-    "comparables": ["Constellation Energy", "Duke Energy", "Alliant Energy"]
+    "comparables": ["Constellation Energy", "Duke Energy", "Alliant Energy"],
+    "revenue": {
+      "unit": "USD billions",
+      "fiscalNote": "Calendar fiscal year",
+      "quarters": [
+        { "label": "Q4 2024", "periodEnd": "2024-12-31", "value": 4.037 },
+        { "label": "Q1 2025", "periodEnd": "2025-03-31", "value": 3.933 },
+        { "label": "Q2 2025", "periodEnd": "2025-06-30", "value": 4.25 },
+        { "label": "Q3 2025", "periodEnd": "2025-09-30", "value": 4.971 },
+        { "label": "Q4 2025", "periodEnd": "2025-12-31", "value": 4.584 },
+        { "label": "Q1 2026", "periodEnd": "2026-03-31", "value": 5.64 },
+        { "label": "Q2 2026", "periodEnd": "2026-06-30", "value": 4.017 },
+        { "label": "Q3 2026", "periodEnd": "2026-09-30", "value": 6.347 }
+      ]
+    }
   }
 ]
