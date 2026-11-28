@@ -261,6 +261,13 @@
   .revenue-latest .pos{color:var(--green);}
   .revenue-latest .neg{color:var(--red);}
   .chart-caption{margin-top:8px; font-family:'IBM Plex Mono', monospace; font-size:10px; color:var(--text-dim); line-height:1.5;}
+  /* Analyst note (scorecard only, when data/analysis.json has this ticker) */
+  .analyst-note{margin:0 0 24px; padding-top:16px; border-top:1px solid var(--panel-border);}
+  .analyst-note h3{font-family:'IBM Plex Mono', monospace; font-weight:400; font-size:10px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:10px;}
+  .analyst-note .note-summary{font-size:15px; line-height:1.6; color:var(--text);}
+  .analyst-note .note-watch-label{margin-top:12px; font-family:'IBM Plex Mono', monospace; font-size:10px; color:var(--copper); text-transform:uppercase; letter-spacing:0.05em;}
+  .analyst-note ul{margin-top:6px; padding-left:18px; font-size:14px; line-height:1.55; color:var(--text);}
+  .analyst-note li + li{margin-top:4px;}
   .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
 
   [hidden]{display:none !important;}
@@ -723,6 +730,8 @@
       scorecard = { ticker: c.ticker, priceEl };
       openHistory(c.ticker, historyEl, sixMoEl);
       if (revenueEl) openRevenue(c, revenueEl);
+      // Analyst note goes below the revenue chart (or the price chart if there's no revenue).
+      openAnalystNote(c, revenueEl || historyEl);
       lastOpened = c.ticker;
       document.title = `${c.ticker} · ${c.name} · Bottleneck Watchlist`;
     }
@@ -1350,6 +1359,87 @@
         },
       },
     });
+  }
+
+  // ---------- Analyst note (scorecard only) ----------
+  // Written by agent/analyst.py into data/analysis.json. Fetched the first time a
+  // scorecard opens; any problem (missing file, bad JSON, no entry) means no note is
+  // shown and nothing is reported on the page. All note text is inserted with
+  // textContent, never as HTML.
+  const ANALYSIS_URL = 'data/analysis.json';
+  const NOTE_STALE_MS = 7 * 24 * 60 * 60 * 1000;
+  let analysisPromise = null;
+
+  function loadAnalysis() {
+    if (!analysisPromise) {
+      analysisPromise = fetch(ANALYSIS_URL, { cache: 'no-cache' })
+        .then(res => (res.ok ? res.json() : null))
+        .catch(() => null)
+        .then(data => {
+          if (!data) analysisPromise = null; // allow a retry on the next scorecard
+          return data;
+        });
+    }
+    return analysisPromise;
+  }
+
+  // Returns { summary, watch, generated } or null if anything is missing or malformed.
+  function analystNoteFor(data, ticker) {
+    if (!data || typeof data !== 'object') return null;
+    const generated = new Date(data.generatedAt);
+    if (typeof data.generatedAt !== 'string' || isNaN(generated)) return null;
+    const entry = data.companies && typeof data.companies === 'object' ? data.companies[ticker] : null;
+    if (!entry || typeof entry.summary !== 'string' || !entry.summary.trim()) return null;
+    const watch = Array.isArray(entry.watch)
+      ? entry.watch.filter(w => typeof w === 'string' && w.trim()).map(w => w.trim()).slice(0, 2)
+      : [];
+    return { summary: entry.summary.trim(), watch, generated };
+  }
+
+  function buildAnalystNote(c, note) {
+    const section = document.createElement('section');
+    section.className = 'analyst-note';
+    const headingId = `analyst-note-${c.ticker}`;
+    section.setAttribute('aria-labelledby', headingId);
+
+    const h = document.createElement('h3');
+    h.id = headingId;
+    h.textContent = 'Analyst note';
+
+    const summary = document.createElement('p');
+    summary.className = 'note-summary';
+    summary.textContent = note.summary;
+    section.append(h, summary);
+
+    if (note.watch.length) {
+      const label = document.createElement('p');
+      label.className = 'note-watch-label';
+      label.id = `${headingId}-watch`;
+      label.textContent = 'Watch';
+      const ul = document.createElement('ul');
+      ul.setAttribute('aria-labelledby', label.id);
+      for (const w of note.watch) {
+        const li = document.createElement('li');
+        li.textContent = w;
+        ul.append(li);
+      }
+      section.append(label, ul);
+    }
+
+    const when = note.generated.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+    const caption = document.createElement('p');
+    caption.className = 'chart-caption';
+    caption.textContent = `AI-generated from the figures above on ${when}. Not investment advice.` +
+      (Date.now() - note.generated.getTime() > NOTE_STALE_MS ? ' This note may be out of date.' : '');
+    section.append(caption);
+    return section;
+  }
+
+  async function openAnalystNote(c, anchorEl) {
+    const note = analystNoteFor(await loadAnalysis(), c.ticker);
+    // Skip if there's no note, or the user has left this scorecard while it loaded.
+    if (!note || !anchorEl.isConnected || !scorecard || scorecard.ticker !== c.ticker) return;
+    anchorEl.after(buildAnalystNote(c, note));
   }
 
   function destroyRevenueChart() {
