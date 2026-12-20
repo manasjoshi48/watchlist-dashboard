@@ -26,3 +26,20 @@ cp agent/.env.example agent/.env   # then put your key in agent/.env
   `claude-sonnet-5-5` call per company (max 400 output tokens), checks the reply's
   JSON and numbers (one retry each), writes `docs/data/analysis.json` atomically and
   prints token usage per company and in total. Companies that fail are left out.
+
+## Scheduled runs (GitHub Actions)
+
+`.github/workflows/analyst.yml` runs `python agent/analyst.py --run` on weekdays at
+22:30 UTC (after the US close), and also when started by hand from the Actions tab
+(`workflow_dispatch`). It never runs on pushes or pull requests.
+
+- **Key:** there is no `agent/.env` in CI, so the script reads `ANTHROPIC_API_KEY`
+  from the environment. The value comes from the repository secret of the same name.
+  If neither the file nor the variable is set, the script stops with the usual
+  missing-key error. The key is never printed, and the workflow doesn't use `--debug`.
+- **Exit status:** `--run` exits with status 1 when no company produced an accepted note.
+  It also exits 1 when *some* companies failed, or when no company could be prepared
+  (for example, the Worker was unreachable). A non-zero exit marks the workflow run as failed.
+- **Commit:** only when the run succeeded *and* `docs/data/analysis.json` changed.
+  The commit is made as `github-actions[bot]` with the message
+  "Update analyst notes (automated)". A failed run, partial failures included, commits nothing.

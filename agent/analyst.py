@@ -76,10 +76,16 @@ class Secret:
 # ---------------------------------------------------------------- step 1: key
 
 def load_api_key(path: Path) -> Secret:
-    """Tiny .env parser. Error messages never include any value from the file."""
+    """Tiny .env parser. Error messages never include any value from the file.
+    If the .env file doesn't exist (e.g. in GitHub Actions), the ANTHROPIC_API_KEY
+    environment variable is used instead."""
     if not path.is_file():
-        sys.exit(f"Stopping: {path.relative_to(REPO_ROOT)} not found. "
-                 "Copy agent/.env.example to agent/.env and put your key in it.")
+        env_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+        if env_key and env_key != "your-key-here":
+            return Secret(env_key)
+        sys.exit(f"Stopping: {path.relative_to(REPO_ROOT)} not found and the "
+                 "ANTHROPIC_API_KEY environment variable is not set. "
+                 "Copy agent/.env.example to agent/.env and put your key in it, or set the variable.")
     key = None
     with path.open(encoding="utf-8") as fh:
         for raw in fh:

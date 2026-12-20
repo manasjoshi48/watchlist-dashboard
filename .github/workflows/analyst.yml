@@ -1,0 +1,49 @@
+name: Market Analyst
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Weekdays at 22:30 UTC, after the US market close.
+    - cron: "30 22 * * 1-5"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: market-analyst
+  cancel-in-progress: false
+
+jobs:
+  analyst:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r agent/requirements.txt
+
+      - name: Run Market Analyst
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python agent/analyst.py --run
+
+      # Runs only if the previous steps succeeded (the default), so a failed run never commits.
+      - name: Commit and push analysis.json if it changed
+        run: |
+          if [ -z "$(git status --porcelain -- docs/data/analysis.json)" ]; then
+            echo "analysis.json unchanged; nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/analysis.json
+          git commit -m "Update analyst notes (automated)"
+          git pull --rebase
+          git push
