@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-20T12:20:31+00:00",
+  "generatedAt": "2026-12-22T03:25:46+00:00",
   "model": "claude-sonnet-5-5",
   "companies": {
     "CRWD": {
-      "summary": "CrowdStrike closed at $255.14 on 2026-12-18, up 49.0% over the 6 months from 2026-06-18 and up 111.2% over the 1 year from 2025-12-22. Latest reported quarter (Q2 FY27) revenue was $1.471 bn, versus $1.169 bn in Q2 FY26, a change of +25.8%. The next earnings date is unavailable in the supplied data.",
+      "summary": "CrowdStrike closed at $256.12 on 2026-12-21, up 51.7% over the six months since 2026-06-22 and up 112.0% over the year since 2025-12-22. Latest reported quarter (Q2 FY27) revenue was $1.471 bn, compared with $1.169 bn in Q2 FY26, a change of +25.8%. The thesis centers on AI-native endpoint security and consolidation across identity and cloud security.",
       "watch": [
-        "The 1-year price change of +111.2% and 6-month change of +49.0% show a large run-up in the share price.",
-        "The next earnings date is unavailable, so the timing of the next revenue update cannot be confirmed from these facts."
+        "Next earnings date is unavailable in the data, so timing of the next report is unknown.",
+        "Share price has risen +112.0% over one year, a sizeable move to keep in view alongside the +25.8% year-over-year revenue change."
       ],
       "facts": {
-        "latestClose": "$255.14",
-        "latestCloseDate": "2026-12-18",
-        "change6m": "+49.0%",
-        "change6mFrom": "2026-06-18",
-        "change1y": "+111.2%",
+        "latestClose": "$256.12",
+        "latestCloseDate": "2026-12-21",
+        "change6m": "+51.7%",
+        "change6mFrom": "2026-06-22",
+        "change1y": "+112.0%",
         "change1yFrom": "2025-12-22",
         "latestQuarter": "Q2 FY27",
         "latestQuarterRevenue": "$1.471 bn",
@@ -23,17 +23,17 @@
       }
     },
     "AMD": {
-      "summary": "AMD closed at $512.84 on 2026-12-18, with a 6-month price change of -4.6% and a 1-year change of +138.6%. Latest reported quarter (Q3 2026) revenue was $13.377 bn versus $9.246 bn in Q3 2025, a change of +44.7%. The stated thesis positions AMD as a data-center AI accelerator challenger to Nvidia, with the Helios ramp as the swing factor.",
+      "summary": "AMD closed at $504.94 on 2026-12-21, up 134.9% over the past year but down 8.5% over the past six months. Q3 2026 revenue was $13.377 bn, compared with $9.246 bn in Q3 2025, a change of +44.7%. The company is positioned as a data-center AI accelerator challenger to Nvidia, with the Helios ramp described as the swing factor.",
       "watch": [
-        "Price has declined over the past 6 months (-4.6%) despite a +138.6% gain over the past year.",
-        "The Helios ramp, named in the thesis as the swing factor, alongside the next earnings report scheduled for 2027-02-02."
+        "Six-month price change of -8.5% sits against a one-year gain of +134.9%, showing recent momentum has diverged from the longer trend.",
+        "Next earnings report is scheduled for 2027-02-02, the next point where Helios-related progress could show up in reported figures."
       ],
       "facts": {
-        "latestClose": "$512.84",
-        "latestCloseDate": "2026-12-18",
-        "change6m": "-4.6%",
-        "change6mFrom": "2026-06-18",
-        "change1y": "+138.6%",
+        "latestClose": "$504.94",
+        "latestCloseDate": "2026-12-21",
+        "change6m": "-8.5%",
+        "change6mFrom": "2026-06-22",
+        "change1y": "+134.9%",
         "change1yFrom": "2025-12-22",
         "latestQuarter": "Q3 2026",
         "latestQuarterRevenue": "$13.377 bn",
@@ -44,17 +44,17 @@
       }
     },
     "VST": {
-      "summary": "Vistra (VST), described as the largest competitive power generator in the U.S. with a gas and nuclear fleet aimed at AI data-center demand, last closed at $139.86 on 2026-12-18. The stock is down 14.6% over six months (window starting 2026-06-18) and 13.4% over one year (window starting 2025-12-22). Q3 2026 revenue was $6.347 bn, up 27.7% from $4.971 bn in Q3 2025.",
+      "summary": "Vistra (VST), described as the largest competitive power generator in the U.S. with a gas and nuclear fleet positioned for AI data-center demand, last closed at $148.90 on 2026-12-21. The stock is down 11.0% over the 6 months since 2026-06-22 and down 7.8% over the 1 year since 2025-12-22. Q3 2026 revenue was $6.347 bn versus $4.971 bn in Q3 2025, a change of +27.7%.",
       "watch": [
-        "Share price has declined over both the 6-month and 1-year windows even as Q3 2026 revenue rose 27.7% year over year.",
-        "Next earnings date is listed as 2027-02-25."
+        "Share price has declined over both the 6-month (-11.0%) and 1-year (-7.8%) windows even as Q3 2026 revenue rose +27.7% versus the same quarter a year earlier.",
+        "Next earnings date is 2027-02-25."
       ],
       "facts": {
-        "latestClose": "$139.86",
-        "latestCloseDate": "2026-12-18",
-        "change6m": "-14.6%",
-        "change6mFrom": "2026-06-18",
-        "change1y": "-13.4%",
+        "latestClose": "$148.90",
+        "latestCloseDate": "2026-12-21",
+        "change6m": "-11.0%",
+        "change6mFrom": "2026-06-22",
+        "change1y": "-7.8%",
         "change1yFrom": "2025-12-22",
         "latestQuarter": "Q3 2026",
         "latestQuarterRevenue": "$6.347 bn",
